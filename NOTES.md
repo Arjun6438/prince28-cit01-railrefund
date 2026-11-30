@@ -477,7 +477,7 @@ Spot checks (5 per strategy, seed 11). For each: could it answer a question on i
 | 9 | fixed | Commercial Circular No. 07 of 2025, p.1 | 398 | Yes | Contains circular number, subject, references and explanation |
 | 10 | fixed | No. 2023/TG-I/1/02, p.3 | 86 | No | Incomplete continuation and broken ending |
 
-- The chunk that holds the answer to my question 1 ("What is the cancellation charge for a confirmed sleeper ticket cancelled 24 hours before departure?"): structure chunk not identified in the five sampled chunks (page not identified), fixed chunk not identified. Which one would I rather show the model? I would prefer fixed because it preserves more surrounding context in the current spot checks.
+- I found the answer to question 1 in `Refund Rules and TDR Filing w.e.f. 12-NOVEMBER-2015`, page 1. The fixed chunk has the cancellation table header, the `Sleeper Class | Rs.120` row, and the 48-to-12-hour rule together. At 24 hours, the charge is 25% of the fare, subject to the Rs.120 minimum per passenger.
 
 - I chose the fixed strategy because the median chunk size is 398 tokens compared with only 76 tokens for structure, and the spot checks showed that structure frequently produced tiny, incomplete chunks while fixed preserved a more complete circular section.
 
@@ -490,3 +490,28 @@ While creating the database migration for chunks, I encountered a NameError beca
 After that, Alembic reported that the target database was not up to date. I resolved this by running `uv run alembic upgrade head`.
 
 Finally, I ran the tests successfully: 16 chunk tests passed, and the complete unit test suite also passed with 123 tests passed.
+
+#### Third size: 250 tokens
+
+I rebuilt structure chunks at 250 tokens, ran stats with a 250-token limit, and then rebuilt at 400 before embeddings:
+
+| Structure setting | Chunks | Median | 90% are below | Over the limit | Largest |
+|---|---:|---:|---:|---:|---:|
+| 250 tokens | 190 | 100 | 249 | 14 | 12,590 |
+| 400 tokens | 156 | 76 | 396 | 14 | 12,590 |
+
+The median went up at 250, but it created 34 more chunks and did not reduce the 14 over-limit chunks. The 12,590-token `User Registration` block remains oversized because extraction leaves it as one table block that the structure chunker preserves as a unit. I restored 400: it keeps the chunk set smaller without worsening the over-limit count.
+
+#### The worst document
+
+The exercise's release-notes example is not useful to a refund demo: if it consumes 44% of chunks while answering almost no refund questions, exclude it from retrieval and keep the raw source archived. It is not in this run's corpus. Here, `User Registration` is largest for fixed chunks (34%), while `Commercial Circular No. 19 of 2025` is largest for structure chunks (16%). I would keep only directly useful parts of `User Registration` (such as the Tatkal table) and exclude its broad, unrelated terms and service text from the refund index.
+
+#### Semantic chunking, on paper
+
+Semantic chunking needs embeddings for individual sentences, adding API cost and processing time per page. Tomorrow's retrieval work will provide the embedding model and pipeline, and will embed the 400-token chunks that exist then. Changing boundaries afterward would mean paying to embed the new chunks too, so it makes sense to compare semantic chunking after that setup rather than spend on sentence embeddings today.
+
+#### A table question
+
+Question: What is the cancellation charge for a confirmed sleeper ticket cancelled 24 hours before departure?
+
+I ran a 50-chunk fixed-strategy spot check and inspected the table boundary directly. For this question, the header and Sleeper Class row are together in one chunk (0 of 1 relevant rows split). A neighboring 50%-cancellation row crosses the next fixed-chunk boundary without repeating its header, so fixed chunks can still separate table context; this spot check is not a corpus-wide split rate.
