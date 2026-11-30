@@ -389,3 +389,26 @@ The ingested dataset has 261 fewer pages (73.3% fewer), but only 2,058 fewer tok
 Issue: During processing of document item 24, gemini-3.8-flash failed because its circuit breaker was open. The fallback model (openai/gpt-oss-20b on Groq) also returned a 429 Rate Limit error because the 8,000 Tokens Per Minute limit was reached.
 
 Fix: The worker caught the LLMUnavailable exception and automatically scheduled a retry after 30 seconds. On the second attempt (try=2), processing completed successfully in 5.64 seconds.
+
+## Answer key
+
+|Question|Document Title|Page Number / Location|Corpus Status|
+|1.What is the cancellation charge for a confirmed sleeper ticket cancelled 24 hours before departure?|**E-Ticket Cancel** (`eticketCancel.html` / `CancellationRulesforIRCTCTrain.pdf`)|Page 1 *(Section 1b: Confirmed Tickets – 48h to 12h)*|In corpus 7|
+
+|2.Is a confirmed Tatkal ticket refundable?|**E-Ticket Cancel** (`eticketCancel.html` / `CancellationRulesforIRCTCTrain.pdf`)|Page 2 *(Section: Tatkal Cancellation Rules)*|In corpus 8|
+
+|3.When should I file a TDR?|**E-Ticket Cancel** (`eticketCancel.html` / `REFUND RULES wef 12-Nov-15.pdf`)|Pages 2–3 *(Section: Rules for TDR Filing)*|In corpus 9|
+
+|4.I booked 3 sleeper tickets Chennai to Tirunelveli for Rs 1,350; 2 are confirmed and 1 is waitlisted at chart preparation. What happens to each, and what do I get back if I cancel all 6 hours before departure?|**E-Ticket Cancel** (`CancellationRulesforIRCTCTrain.pdf` / Gazette Notification G.S.R. 836(E))|Pages 1–2 *(Section: Partially Confirmed / Family Ticket Rules)*|In corpus 10|
+
+|5.Compare refunds for RAC and waitlisted e-tickets.|**E-Ticket Cancel** (`eticketCancel.html` / `CancellationRulesforIRCTCTrain.pdf`)|Pages 1–2 *(Section 2: RAC and Waitlisted Ticket Rules)*|In corpus 10|
+
+|6.Will my waitlisted ticket get confirmed?|**None**|**not in my corpus**|Not in corpus 5,6|
+
+|7.My nellai express ticket is still in WL12 and chart is getting prepared in 2 hours. if it doesnt confirm do i need to cancel manually or does irctc auto refund|**E-Ticket Cancel** (`eticketCancel.html` / `CancellationRulesforIRCTCTrain.pdf`)|Page 2 *(Section 2b: Fully Waitlisted E-Ticket Auto Refund)*|In corpus 4|
+
+|8.I booked tatkal sleeper from tambaram to tirunelveli and train got delayed by 4 hours so i didnt board. can i file TDR and get full money back|**E-Ticket Cancel** (`CancellationRulesforIRCTCTrain.pdf` / `REFUND RULES wef 12-Nov-15.pdf`)|Page 2 *(Sections: Tatkal Rules + TDR for Train Delay &gt; 3 Hours)*|In corpus 12|
+
+|9.3 of us booked together from chennai egmore, 2 got RAC and 1 is still WL. if we cancel the whole ticket 1 hour before departure how much clerkage gets cut|**E-Ticket Cancel** (`CancellationRulesforIRCTCTrain.pdf`)|Pages 1–2 *(Section: Partially Confirmed Tickets &amp; Clerkage Charges)*|In corpus 13|
+
+|10.Why did irctc cut 60 rupees plus gst from my waitlisted ticket when i cancelled it online yesterday??? i thought WL tickets have zero cancellation charge|**E-Ticket Cancel** (`eticketCancel.html` / `CancellationRulesforIRCTCTrain.pdf`)|Page 2 *(Section 2a: Clerkage Charges on Waitlisted Tickets)*|In corpus 14|
