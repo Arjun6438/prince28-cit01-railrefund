@@ -413,6 +413,7 @@ Fix: The worker caught the LLMUnavailable exception and automatically scheduled 
 
 |10.Why did irctc cut 60 rupees plus gst from my waitlisted ticket when i cancelled it online yesterday??? i thought WL tickets have zero cancellation charge|**E-Ticket Cancel** (`eticketCancel.html` / `CancellationRulesforIRCTCTrain.pdf`)|Page 2 *(Section 2a: Clerkage Charges on Waitlisted Tickets)*|In corpus 14|
 
+
 ## D11 · Chunking: two strategies
 
 <!-- chunks:start -->
@@ -458,3 +459,34 @@ structure
       1000+ ##                             3
 ```
 <!-- chunks:end -->
+
+### D11 · My decision
+
+Spot checks (5 per strategy, seed 11). For each: could it answer a question on its own?
+
+| # | Strategy | Document, page | Tokens | Makes sense alone? | Problem (cut table, mid-sentence, no section…) |
+|---|---|---|---:|---|---|
+| 1 | structure | Commercial Circular No. 08 of 2025, p.2 | 24 | No | Only address and reference number; missing context |
+| 2 | structure | Commercial Circular No. 07 of 2025, p.1 | 24 | No | Only subject and heading; no explanation |
+| 3 | structure | 2024/CHG/16/50-PART(1), p.1 | 23 | No | Incomplete sentence and missing context |
+| 4 | structure | No. 2023/TG-I/1/02, p.3 | 359 | Partially | Starts mid-sentence and ends with an incomplete sentence |
+| 5 | structure | Commercial Circular No. 27 of 2023, p.2 | 21 | No | Only address and reference number |
+| 6 | fixed | User Registration, p.2 | 399 | Partially | Starts mid-document; lacks section heading and context |
+| 7 | fixed | User Registration, p.2 | 397 | Partially | Contains useful information but ends mid-sentence |
+| 8 | fixed | Commercial Circular No. 08 of 2025, p.2 | 292 | No | Mostly distribution list and recipient details |
+| 9 | fixed | Commercial Circular No. 07 of 2025, p.1 | 398 | Yes | Contains circular number, subject, references and explanation |
+| 10 | fixed | No. 2023/TG-I/1/02, p.3 | 86 | No | Incomplete continuation and broken ending |
+
+- The chunk that holds the answer to my question 1 ("What is the cancellation charge for a confirmed sleeper ticket cancelled 24 hours before departure?"): structure chunk not identified in the five sampled chunks (page not identified), fixed chunk not identified. Which one would I rather show the model? I would prefer fixed because it preserves more surrounding context in the current spot checks.
+
+- I chose the fixed strategy because the median chunk size is 398 tokens compared with only 76 tokens for structure, and the spot checks showed that structure frequently produced tiny, incomplete chunks while fixed preserved a more complete circular section.
+
+- Chunk size: 400 tokens, because it provides enough surrounding information for the model to understand a rule while keeping individual chunks manageable.
+
+### One thing that went wrong today, and how I fixed it
+
+While creating the database migration for chunks, I encountered a NameError because UniqueConstraint was not imported in models.py. I fixed it by importing the missing SQLAlchemy constraint.
+
+After that, Alembic reported that the target database was not up to date. I resolved this by running `uv run alembic upgrade head`.
+
+Finally, I ran the tests successfully: 16 chunk tests passed, and the complete unit test suite also passed with 123 tests passed.
