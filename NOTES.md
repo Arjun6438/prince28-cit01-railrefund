@@ -412,3 +412,49 @@ Fix: The worker caught the LLMUnavailable exception and automatically scheduled 
 |9.3 of us booked together from chennai egmore, 2 got RAC and 1 is still WL. if we cancel the whole ticket 1 hour before departure how much clerkage gets cut|**E-Ticket Cancel** (`CancellationRulesforIRCTCTrain.pdf`)|Pages 1–2 *(Section: Partially Confirmed Tickets &amp; Clerkage Charges)*|In corpus 13|
 
 |10.Why did irctc cut 60 rupees plus gst from my waitlisted ticket when i cancelled it online yesterday??? i thought WL tickets have zero cancellation charge|**E-Ticket Cancel** (`eticketCancel.html` / `CancellationRulesforIRCTCTrain.pdf`)|Page 2 *(Section 2a: Clerkage Charges on Waitlisted Tickets)*|In corpus 14|
+
+## D11 · Chunking: two strategies
+
+<!-- chunks:start -->
+| | fixed | structure |
+|---|---|---|
+| Documents | 18 | 18 |
+| Chunks | 123 | 156 |
+| Parents (bigger context) | 0 | 15 |
+| Tokens in all chunks | 45,268 | 39,537 |
+| Smallest | 63 | 2 |
+| 10% are below | 281 | 21 |
+| Median | 398 | 76 |
+| 90% are below | 399 | 396 |
+| Largest | 399 | 12,590 |
+| Tiny (under 20 tokens) | 0 | 11 |
+| Over the limit | 0 | 14 |
+| Exact duplicates | 0 | 1 |
+| Document with most chunks | User Registration (34%) | (Commercial Circular No. 19 of 2025) (16%) |
+| of kind `list` | 0 | 3 |
+| of kind `table` | 0 | 17 |
+| of kind `text` | 123 | 136 |
+
+Chunk limit: 400 tokens. Histogram (tokens: chunks):
+
+```
+fixed
+       0-49                                0
+      50-99 #                              3
+    100-199 ##                             8
+    200-299 #                              4
+    300-399 ############################## 108
+    400-599                                0
+    600-999                                0
+      1000+                                0
+structure
+       0-49 ############################## 56
+      50-99 ##################             33
+    100-199 ###########                    21
+    200-299 ###                            5
+    300-399 ##############                 27
+    400-599 ####                           8
+    600-999 ##                             3
+      1000+ ##                             3
+```
+<!-- chunks:end -->
