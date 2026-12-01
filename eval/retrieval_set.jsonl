@@ -1,0 +1,10 @@
+{"q": "What is the cancellation charge for a confirmed sleeper ticket cancelled 24 hours before departure?", "expect": [{"doc": "E-Ticket Cancel", "page": 1}]}
+{"q": "Is a confirmed Tatkal ticket refundable?", "expect": [{"doc": "E-Ticket Cancel", "page": 2}]}
+{"q": "When should I file a TDR?", "expect": [{"doc": "E-Ticket Cancel", "page": 2}]}
+{"q": "I booked 3 sleeper tickets Chennai to Tirunelveli for Rs 1,350; 2 are confirmed and 1 is waitlisted at chart preparation. What happens to each, and what do I get back if I cancel all 6 hours before departure?", "expect": [{"doc": "E-Ticket Cancel", "page": 1}]}
+{"q": "Compare refunds for RAC and waitlisted e-tickets.", "expect": [{"doc": "E-Ticket Cancel", "page": 1}]}
+{"q": "Will my waitlisted ticket get confirmed?", "expect": []}
+{"q": "My nellai express ticket is still in WL12 and chart is getting prepared in 2 hours. if it doesnt confirm do i need to cancel manually or does irctc auto refund", "expect": [{"doc": "E-Ticket Cancel", "page": 2}]}
+{"q": "I booked tatkal sleeper from tambaram to tirunelveli and train got delayed by 4 hours so i didnt board. can i file TDR and get full money back", "expect": [{"doc": "E-Ticket Cancel", "page": 2}]}
+{"q": "3 of us booked together from chennai egmore, 2 got RAC and 1 is still WL. if we cancel the whole ticket 1 hour before departure how much clerkage gets cut", "expect": [{"doc": "E-Ticket Cancel", "page": 1}]}
+{"q": "Why did irctc cut 60 rupees plus gst from my waitlisted ticket when i cancelled it online yesterday??? i thought WL tickets have zero cancellation charge", "expect": [{"doc": "E-Ticket Cancel", "page": 2}]}

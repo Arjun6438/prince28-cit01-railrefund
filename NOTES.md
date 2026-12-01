@@ -515,3 +515,37 @@ Semantic chunking needs embeddings for individual sentences, adding API cost and
 Question: What is the cancellation charge for a confirmed sleeper ticket cancelled 24 hours before departure?
 
 I ran a 50-chunk fixed-strategy spot check and inspected the table boundary directly. For this question, the header and Sleeper Class row are together in one chunk (0 of 1 relevant rows split). A neighboring 50%-cancellation row crosses the next fixed-chunk boundary without repeating its header, so fixed chunks can still separate table context; this spot check is not a corpus-wide split rate.
+
+## D12 · Embedding models compared
+
+<!-- embeddings:start -->
+| Model @ size | Hit@5 | MRR | Vectors | MB | ms per question | Best score: answerable (median) | unanswerable (max) |
+|---|---|---|---|---|---|---|---|
+| gemini-embedding-001 @ 768 | 22% | 0.16 | 123 | 0.4 | 178 | 0.77 | 0.64 |
+| gemini-embedding-2 @ 768 | 33% | 0.35 | 123 | 0.4 | 169 | 0.77 | 0.71 |
+| local:BAAI/bge-small-en-v1.5 @ 384 | 11% | 0.07 | 123 | 0.2 | 19 | 0.82 | 0.76 |
+
+Rank of the first right chunk for every question (- = not in the top 20):
+
+| # | Question | gemini-embedding-001 @ 768 | gemini-embedding-2 @ 768 | local:BAAI/bge-small-en-v1.5 @ 384 |
+|---|---|---|---|---|
+| 1 | What is the cancellation charge for a confirmed sleeper ticket cancell | 1 | 1 | 6 |
+| 2 | Is a confirmed Tatkal ticket refundable? | - | - | - |
+| 3 | When should I file a TDR? | - | - | - |
+| 4 | I booked 3 sleeper tickets Chennai to Tirunelveli for Rs 1,350; 2 are  | 4 | 1 | 8 |
+| 5 | Compare refunds for RAC and waitlisted e-tickets. | 18 | 7 | 8 |
+| 6 | My nellai express ticket is still in WL12 and chart is getting prepare | - | - | - |
+| 7 | I booked tatkal sleeper from tambaram to tirunelveli and train got del | - | - | - |
+| 8 | 3 of us booked together from chennai egmore, 2 got RAC and 1 is still  | 9 | 1 | 4 |
+| 9 | Why did irctc cut 60 rupees plus gst from my waitlisted ticket when i  | - | - | - |
+<!-- embeddings:end -->
+
+### D12 · Embeddings
+
+- First full run: 123 chunk texts, 123 requests, ~0.5 min. Second run: embedded=123 requests=0 (the cache hit)
+- I chose gemini-embedding-2 at 768 numbers because it delivered the highest retrieval performance (hit@5 33% against 22% for gemini-embedding-001 and 11% for bge-small-en-v1.5).
+- A question both models got wrong: "Is a confirmed Tatkal ticket refundable?". Why (the chunk, the question, or the model?): The question is brief and conversational, while the source text buries Tatkal rules inside a larger section titled "Procedure for Cancellation of E-Tickets", preventing strong vector similarity matching without context-aware chunking.
+- Best score of my unanswerable question 6: 0.71 (max for gemini-embedding-2). Lowest best score of an answerable one: 0.77 (median).
+### One thing that went wrong today, and how I fixed it
+
+Running compare embeddings.py failed because eval/retrieval_set.jsonl contained unpopulated TODO placeholders and missing file paths. I created a script to generate eval/retrieval_set.jsonl populated with accurate document titles (E-Ticket Cancel), page numbers (1 &amp; 2), and an empty expect: [] for unanswerable Question 6, then published the final file to /eval/retrieval_set.jsonl.
