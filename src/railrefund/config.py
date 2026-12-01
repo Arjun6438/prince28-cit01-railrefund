@@ -26,7 +26,7 @@ class Settings(BaseSettings):
     # LLM gateway (Day 8). Keys default to empty so tests and CI never need them.
     gemini_api_key: str = ""
     groq_api_key: str = ""
-    llm_primary_model: str = "gemini-3.8-flash"
+    llm_primary_model: str = "gemini-3.5-flash"
     llm_fallback_model: str = "openai/gpt-oss-20b"
     # Both providers speak the OpenAI API, so any compatible server works (Ollama, a test fake).
     llm_primary_base_url: str = "https://generativelanguage.googleapis.com/v1beta/openai"
@@ -47,6 +47,13 @@ class Settings(BaseSettings):
     chunk_strategy: Literal["fixed", "structure"] = "structure"
     chunk_tokens: int = 400  # the most a chunk may hold
     chunk_overlap: int = 60  # tokens repeated between two neighbours (fixed strategy only)
+    # Embeddings (Day 12). The Gemini key is used unless EMBED_API_KEY is set.
+    embed_model: str = "gemini-embedding-001"
+    embed_dims: int = 768  # the model makes 3072 numbers; we keep the first 768
+    embed_base_url: str = "https://generativelanguage.googleapis.com/v1beta/openai"
+    embed_api_key: str = ""
+    embed_batch: int = 16  # texts per request
+    embed_tpm: int = 25000  # tokens a minute (the free limit is a little higher)
 
     @field_validator("database_url")
     @classmethod

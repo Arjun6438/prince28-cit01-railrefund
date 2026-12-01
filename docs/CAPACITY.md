@@ -42,3 +42,20 @@ Actual vector and text storage—I will measure it after ingestion by checking c
 4. What changes if the corpus grows 10 times?
 Embedding cost and vector storage will grow roughly 10×.
 I'll monitor database usage, optimize chunking and reduce embedding dimensions if necessary.
+
+## Vectors (Day 12)
+
+<!-- vectors:start -->
+Measured today: 123 chunks from 76 pages = 1.6 chunks per page, 45,268 tokens.
+
+| | Today | Full target (1,500 pages) |
+|---|---|---|
+| Chunks | 123 | 2,428 |
+| Vectors at 768 numbers | 0.4 MB | 7.5 MB |
+| The same at 3072 numbers | 1.5 MB | 29.8 MB |
+| The same at 256 numbers | 0.1 MB | 2.5 MB |
+| Embedding everything once, list price | Rs 0.65 | Rs 12.73 |
+
+Rule: memory = chunks x numbers per vector x 4 bytes. Allow the same again for the index.
+For 1,000,000 chunks at 768 numbers: 3.1 GB of vectors.
+<!-- vectors:end -->
