@@ -521,23 +521,23 @@ I ran a 50-chunk fixed-strategy spot check and inspected the table boundary dire
 <!-- embeddings:start -->
 | Model @ size | Hit@5 | MRR | Vectors | MB | ms per question | Best score: answerable (median) | unanswerable (max) |
 |---|---|---|---|---|---|---|---|
-| gemini-embedding-001 @ 768 | 22% | 0.16 | 123 | 0.4 | 178 | 0.77 | 0.64 |
-| gemini-embedding-2 @ 768 | 33% | 0.35 | 123 | 0.4 | 169 | 0.77 | 0.71 |
-| local:BAAI/bge-small-en-v1.5 @ 384 | 11% | 0.07 | 123 | 0.2 | 19 | 0.82 | 0.76 |
+| gemini-embedding-001 @ 768 | 30% | 0.24 | 123 | 0.4 | 167 | 0.77 | 0.64 |
+| gemini-embedding-2 @ 768 | 40% | 0.36 | 123 | 0.4 | 147 | 0.77 | 0.71 |
 
 Rank of the first right chunk for every question (- = not in the top 20):
 
-| # | Question | gemini-embedding-001 @ 768 | gemini-embedding-2 @ 768 | local:BAAI/bge-small-en-v1.5 @ 384 |
-|---|---|---|---|---|
-| 1 | What is the cancellation charge for a confirmed sleeper ticket cancell | 1 | 1 | 6 |
-| 2 | Is a confirmed Tatkal ticket refundable? | - | - | - |
-| 3 | When should I file a TDR? | - | - | - |
-| 4 | I booked 3 sleeper tickets Chennai to Tirunelveli for Rs 1,350; 2 are  | 4 | 1 | 8 |
-| 5 | Compare refunds for RAC and waitlisted e-tickets. | 18 | 7 | 8 |
-| 6 | My nellai express ticket is still in WL12 and chart is getting prepare | - | - | - |
-| 7 | I booked tatkal sleeper from tambaram to tirunelveli and train got del | - | - | - |
-| 8 | 3 of us booked together from chennai egmore, 2 got RAC and 1 is still  | 9 | 1 | 4 |
-| 9 | Why did irctc cut 60 rupees plus gst from my waitlisted ticket when i  | - | - | - |
+| # | Question | gemini-embedding-001 @ 768 | gemini-embedding-2 @ 768 |
+|---|---|---|---|
+| 1 | What is the cancellation charge for a confirmed sleeper ticket cancell | 1 | 1 |
+| 2 | புறப்படும் நேரத்திற்கு 24 மணி நேரத்திற்கு முன்பு உறுதிப்படுத்தப்பட்ட s | 1 | 2 |
+| 3 | Is a confirmed Tatkal ticket refundable? | - | - |
+| 4 | When should I file a TDR? | - | - |
+| 5 | I booked 3 sleeper tickets Chennai to Tirunelveli for Rs 1,350; 2 are  | 4 | 1 |
+| 6 | Compare refunds for RAC and waitlisted e-tickets. | 18 | 7 |
+| 7 | My nellai express ticket is still in WL12 and chart is getting prepare | - | - |
+| 8 | I booked tatkal sleeper from tambaram to tirunelveli and train got del | - | - |
+| 9 | 3 of us booked together from chennai egmore, 2 got RAC and 1 is still  | 9 | 1 |
+| 10 | Why did irctc cut 60 rupees plus gst from my waitlisted ticket when i  | - | - |
 <!-- embeddings:end -->
 
 ### D12 · Embeddings
@@ -546,6 +546,56 @@ Rank of the first right chunk for every question (- = not in the top 20):
 - I chose gemini-embedding-2 at 768 numbers because it delivered the highest retrieval performance (hit@5 33% against 22% for gemini-embedding-001 and 11% for bge-small-en-v1.5).
 - A question both models got wrong: "Is a confirmed Tatkal ticket refundable?". Why (the chunk, the question, or the model?): The question is brief and conversational, while the source text buries Tatkal rules inside a larger section titled "Procedure for Cancellation of E-Tickets", preventing strong vector similarity matching without context-aware chunking.
 - Best score of my unanswerable question 6: 0.71 (max for gemini-embedding-2). Lowest best score of an answerable one: 0.77 (median).
+
+### Fixed vs structure, by retrieval
+
+Measured with `gemini-embedding-2 @ 768`: fixed chunking achieved hit@5 33%, while the structure strategy previously measured 11%. Fixed chunking won on hit@5, so it beat yesterday's visual choice of structure. The structure `CHUNK_STRATEGY` setting was restored after the run.
+
+### How far is "far"?
+
+Best fixed-strategy cosine score for each question:
+
+| # | Question | Answerable? | Best score |
+|---|---|---|---|
+| 1 | Cancellation charge for confirmed sleeper 24 hours before departure | Yes | 0.803 |
+| 2 | Confirmed Tatkal refundability | Yes | 0.763 |
+| 3 | When to file a TDR | Yes | 0.761 |
+| 4 | Three sleeper tickets, mixed confirmed/waitlisted, cancel at chart prep | Yes | 0.766 |
+| 5 | Compare RAC and waitlisted e-ticket refunds | Yes | 0.763 |
+| 6 | Will a waitlisted ticket get confirmed? | No | 0.712 |
+| 7 | WL12: chart preparation and automatic refund | Yes | 0.754 |
+| 8 | Tatkal sleeper delayed 4 hours, full refund by TDR | Yes | 0.771 |
+| 9 | RAC/WL party cancellation 1 hour before departure | Yes | 0.775 |
+| 10 | Why a waitlisted cancellation had 60 rupees plus GST | Yes | 0.795 |
+
+I would draw the "about my documents" / "not" threshold at **0.74**. All answerable questions scored 0.754 or higher, while the unanswerable question scored 0.712. Using 0.74 leaves a small buffer above the unanswerable case while capturing every answerable case in this set. It is also close to the observed 0.77 median for answerable questions and 0.71 maximum for unanswerable questions.
+
+### A question in Tamil
+
+Added this Tamil translation of question 1 to `eval/retrieval_set.jsonl`, with the same expected place (`E-Ticket Cancel`, page 1):
+
+> புறப்படும் நேரத்திற்கு 24 மணி நேரத்திற்கு முன்பு உறுதிப்படுத்தப்பட்ட sleeper டிக்கெட்டை ரத்து செய்தால் எவ்வளவு cancellation charge கிடைக்கும்?
+
+The fixed-strategy comparison found the page in hit@5 for both models:
+
+- `gemini-embedding-001 @ 768`: rank 1, score 0.765
+- `gemini-embedding-2 @ 768`: rank 2, score 0.778
+
+Both models found the expected page, but `gemini-embedding-001` ranked it better (`1` versus `2`). With the Tamil case included, overall hit@5 was 30% for embedding-001 and 40% for embedding-2. Thus embedding-2 was better overall, while embedding-001 was more precise for this specific Tamil translation.
+
+### Cosine by hand
+
+Running the fake example gave **0.8660254037844388**, not 1.0:
+
+```text
+fee for late payment
+late payment fee
+```
+
+`FakeEmbedder.one()` hashes each word into 64 slots and sums occurrences. The first vector has four word contributions (`fee`, `for`, `late`, `payment`) and the second has three (`late`, `payment`, `fee`). It does not count word order, but it does distinguish the extra word `for`. After cosine normalization, the three shared words yield `3 / sqrt(3 * 4) = 0.8660254037844388`.
+
+If all text differed only by word order and had exactly the same words and counts, the fake vectors would be identical and cosine similarity would be 1.0. A real embedding model could in principle also output identical normalized vectors, but normally it would not return exactly 1.0 for these phrases. Real models encode sequence and syntax, so a different order can change the meaning or at least the representation. I would expect a number close to 1.0 for nearly synonymous or equivalent phrasing, but not exact equality.
+
 ### One thing that went wrong today, and how I fixed it
 
 Running compare embeddings.py failed because eval/retrieval_set.jsonl contained unpopulated TODO placeholders and missing file paths. I created a script to generate eval/retrieval_set.jsonl populated with accurate document titles (E-Ticket Cancel), page numbers (1 &amp; 2), and an empty expect: [] for unanswerable Question 6, then published the final file to /eval/retrieval_set.jsonl.

@@ -1,4 +1,5 @@
 {"q": "What is the cancellation charge for a confirmed sleeper ticket cancelled 24 hours before departure?", "expect": [{"doc": "E-Ticket Cancel", "page": 1}]}
+{"q": "புறப்படும் நேரத்திற்கு 24 மணி நேரத்திற்கு முன்பு உறுதிப்படுத்தப்பட்ட sleeper டிக்கெட்டை ரத்து செய்தால் எவ்வளவு cancellation charge கிடைக்கும்?", "expect": [{"doc": "E-Ticket Cancel", "page": 1}]}
 {"q": "Is a confirmed Tatkal ticket refundable?", "expect": [{"doc": "E-Ticket Cancel", "page": 2}]}
 {"q": "When should I file a TDR?", "expect": [{"doc": "E-Ticket Cancel", "page": 2}]}
 {"q": "I booked 3 sleeper tickets Chennai to Tirunelveli for Rs 1,350; 2 are confirmed and 1 is waitlisted at chart preparation. What happens to each, and what do I get back if I cancel all 6 hours before departure?", "expect": [{"doc": "E-Ticket Cancel", "page": 1}]}
